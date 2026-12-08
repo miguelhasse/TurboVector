@@ -13,5 +13,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\TurboVector\TurboVector.csproj" />
+    <ProjectReference Include="..\..\src\Extensions\VectorData\Hasseware.Extensions.VectorData.TurboQuant.csproj" />
   </ItemGroup>
 </Project>

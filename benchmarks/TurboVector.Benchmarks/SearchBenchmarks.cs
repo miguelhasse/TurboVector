@@ -37,7 +37,7 @@ public class SearchBenchmarks
     }
 
     [Benchmark]
-    public float SearchBatch()
+    public float Search100QueriesSequentially()
     {
         float sum = 0f;
         for (int i = 0; i < 100; i++)

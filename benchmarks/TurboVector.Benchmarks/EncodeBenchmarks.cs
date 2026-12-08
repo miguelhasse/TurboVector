@@ -1,10 +1,9 @@
 using BenchmarkDotNet.Attributes;
-using BenchmarkDotNet.Jobs;
 
 namespace TurboVector.Benchmarks;
 
 [MemoryDiagnoser]
-[SimpleJob(RuntimeMoniker.HostProcess)]
+[ShortRunJob]
 public class EncodeBenchmarks
 {
     [Params(2, 4)]
@@ -15,6 +14,7 @@ public class EncodeBenchmarks
 
     private float[] _vectors = null!;
     private float[] _rotation = null!;
+    private Rotation _blockRotation = null!;
     private float[] _boundaries = null!;
     private float[] _centroids = null!;
 
@@ -22,14 +22,22 @@ public class EncodeBenchmarks
     public void Setup()
     {
         _rotation = Rotation.MakeRotationMatrix(Dim);
+        _blockRotation = Rotation.Create(Dim);
         (_boundaries, _centroids) = Codebook.Compute(BitWidth, Dim);
         _vectors = BenchmarkData.MakeVectors(1000, Dim);
     }
 
     [Benchmark]
-    public int Encode()
+    public int EncodeDenseRotation()
     {
         var (packedCodes, scales) = Encoder.Encode(_vectors, 1000, Dim, _rotation, _boundaries, _centroids, BitWidth);
+        return packedCodes.Length + scales.Length;
+    }
+
+    [Benchmark]
+    public int EncodeBlockHadamard()
+    {
+        var (packedCodes, scales) = Encoder.Encode(_vectors, 1000, Dim, _blockRotation, _boundaries, _centroids, BitWidth);
         return packedCodes.Length + scales.Length;
     }
 }
