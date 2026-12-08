@@ -13,6 +13,7 @@ dotnet run --project benchmarks/TurboVector.Benchmarks -c Release
 # Filter to a specific benchmark class
 dotnet run --project benchmarks/TurboVector.Benchmarks -c Release -- --filter "*Search*"
 dotnet run --project benchmarks/TurboVector.Benchmarks -c Release -- --filter "*Encode*"
+dotnet run --project benchmarks/TurboVector.Benchmarks -c Release -- --filter "*ProviderRead*"
 dotnet run --project benchmarks/TurboVector.Benchmarks -c Release -- --filter "*IdMap*"
 dotnet run --project benchmarks/TurboVector.Benchmarks -c Release -- --filter "*Filtered*"
 
@@ -37,10 +38,11 @@ Measures the full encode pipeline (`Encoder.Encode`) including normalisation, ro
 | `Dim` | 256, 1536 |
 | `N` (fixed) | 1 000 vectors |
 
-**Benchmark:**
-- `Encode` — encodes 1 000 vectors with pre-computed rotation and codebook.
+**Benchmarks:**
+- `EncodeDenseRotation` — encodes 1 000 vectors using the dense rotation matrix.
+- `EncodeBlockHadamard` — encodes the same vectors through the production block-Hadamard path.
 
-Use this to measure the impact of TensorPrimitives on Loops A (normalise) and B (rotate).
+Use the paired benchmarks to compare the legacy dense-matrix path with the production path.
 
 ---
 
@@ -56,7 +58,7 @@ Measures nearest-neighbour search latency against varying index sizes.
 
 **Benchmarks:**
 - `SearchSingleQuery` — one query, k=10.
-- `SearchBatch` — 100 sequential queries, each k=10.
+- `Search100QueriesSequentially` — 100 independent single-query calls, each k=10; no batch API is measured.
 
 The `RotateQueries` call dominates for large `Dim`; this is where `TensorPrimitives.Dot` gives the most benefit.
 
@@ -98,9 +100,22 @@ Measures `IdMapIndex` overhead vs raw `TurboQuantIndex`.
 
 ---
 
+### `ProviderReadBenchmarks` — `ProviderReadBenchmarks.cs`
+
+Measures a record read from a persisted VectorData collection.
+
+| Parameter | Values |
+|-----------|--------|
+| `RecordCount` | 100, 1 000 |
+
+**Benchmark:**
+- `GetExistingRecord` — reads one existing record, including image loading and validation.
+
+---
+
 ## Runtime Note
 
-Benchmarks use `[SimpleJob(RuntimeMoniker.HostProcess)]` rather than `RuntimeMoniker.Net100` because BenchmarkDotNet 0.14.0 does not yet enumerate .NET 10 as a named moniker. The host process is .NET 10, so results are accurate.
+Search, filtered-search, and ID-map benchmarks use `[SimpleJob(RuntimeMoniker.HostProcess)]`; encode and provider-read benchmarks use `[ShortRunJob]`. All run against the .NET 10 host runtime.
 
 ## Interpreting Results
 
